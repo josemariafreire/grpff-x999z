@@ -111,7 +111,25 @@ footer{margin-top:22px;padding:0 20px;font-size:11.5px;line-height:1.5;color:#A5
 <script>
   // Link do grupo gratuito no WhatsApp
   var DESTINO = "https://chat.whatsapp.com/GvfastUDwZy2CjKqrZUS6C";
-  document.getElementById('cta').href = DESTINO;
+  var cta = document.getElementById('cta');
+  cta.href = DESTINO;
+
+  // Antibot do redirect: só clique humano real navega (ignora clique sintético/automatizado).
+  var downAt = 0;
+  function humanClick(e) {
+    if (!e.isTrusted || navigator.webdriver) return false;
+    if (/bot|crawler|spider|headless/i.test(navigator.userAgent || '')) return false;
+    if (e.detail === 0) return true;              // teclado / ativação acessível
+    if (!window.PointerEvent) return true;        // navegador sem Pointer Events
+    return downAt && Date.now() - downAt < 5000;  // pointerdown real logo antes do clique
+  }
+  cta.addEventListener('pointerdown', function () { downAt = Date.now(); }, { passive: true });
+  function guard(e) {
+    if (!humanClick(e)) { e.preventDefault(); e.stopPropagation(); }
+    else downAt = 0;
+  }
+  cta.addEventListener('click', guard, true);
+  cta.addEventListener('auxclick', guard, true);
 </script>
 </body>
 </html>
